@@ -1,6 +1,6 @@
-# VisionAlign Doctor Portal
+# doctor-portal
 
-Web dashboard for clinicians to review patient strabismus therapy progress, session metrics, and send notes.
+React + Vite clinician dashboard for VisionAlign. Streams patient profiles, therapy sessions, accuracy trends, and doctor notes live from Firestore.
 
 ## Setup
 
@@ -8,14 +8,13 @@ Web dashboard for clinicians to review patient strabismus therapy progress, sess
    ```bash
    npm install
    ```
-2. Create your local environment file from the template and fill in your Firebase web config:
+2. Copy `.env.example` to `.env.local` and fill in your Firebase web config:
    ```bash
    cp .env.example .env.local
    ```
-   All configuration lives in `.env.local`:
    - `VITE_FB_API_KEY`, `VITE_FB_AUTH_DOMAIN`, `VITE_FB_PROJECT_ID`, `VITE_FB_BUCKET`, `VITE_FB_SENDER_ID`, `VITE_FB_APP_ID` (required)
    - `VITE_FB_MEASUREMENT_ID` (optional)
-   - `VITE_DOCTOR_EMAIL`, `VITE_DOCTOR_PASSWORD` (optional, only used for automatic login during local `npm run dev`)
+   - `VITE_DOCTOR_EMAIL`, `VITE_DOCTOR_PASSWORD` (optional — auto-signs in during local `npm run dev` only; production builds always show the login page)
 3. Start the dev server:
    ```bash
    npm run dev
@@ -23,7 +22,9 @@ Web dashboard for clinicians to review patient strabismus therapy progress, sess
 
 ## Scripts
 
-- `npm run dev` — start local Vite dev server
-- `npm run build` — build production bundle into `dist/`
-- `npm run lint` — run ESLint
-- `npm run preview` — preview production build locally
+```bash
+npm run dev      # local dev server
+npm run lint     # ESLint
+npm run build    # production build to dist/
+npm run preview  # preview dist/ locally
+```
