@@ -1,27 +1,99 @@
-# VisionAlign
-
-At-home strabismus therapy is tedious to keep up with, and doctors usually have no way to tell whether a patient actually practiced between clinic visits—or how steady their gaze was.
-
-**VisionAlign** is a two-part system built around phone-based eye tracking:
-
-- **`appeye/`** — Flutter patient app with guided eye-tracking exercises, eye-controlled mini-games, offline logging, and doctor notes.
-- **`doctor-portal/`** — React clinician web dashboard showing live adherence, accuracy trends, attempt logs, and a note box that pings the patient's phone.
+<div align="center">
+  <img src="doctor-portal/public/logo.svg" alt="VisionAlign" width="88" />
+  <h1>VisionAlign</h1>
+  <p><strong>A Platform for Diagnosis and Therapy of Strabismus using Eye-Tracking and Remote Monitoring System for Patients and Doctors</strong></p>
+</div>
 
 ---
 
-## How It Fits Together
+Strabismus happens when the two eyes don't align on the same target—turning horizontally (**X-axis**: *Esotropia* / *Exotropia*) or vertically (**Y-axis**: *Hypertropia* / *Hypotropia*). Traditional vision therapy (pencil push-ups, smooth pursuit, and saccadic drills) works, but practicing alone at home gets repetitive quickly, and doctors rarely have any objective way to check adherence or gaze accuracy between hospital visits.
+
+**VisionAlign** turns those clinical exercises into guided iPhone/iPad eye-tracking drills and short games for patients (**`appeye/`** — iOS / Xcode), paired with a live clinician web dashboard (**`doctor-portal/`**) for remote follow-up and messaging.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/strabismus-esotropia.jpg" alt="Esotropia" width="240" />
+      <br />
+      <strong>Esotropia</strong>
+      <br />
+      <sub>Eye turns inward (X-axis)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/strabismus-exotropia.jpg" alt="Exotropia" width="240" />
+      <br />
+      <strong>Exotropia</strong>
+      <br />
+      <sub>Eye turns outward (X-axis)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/strabismus-hypertropia.jpg" alt="Hypertropia" width="240" />
+      <br />
+      <strong>Hypertropia</strong>
+      <br />
+      <sub>Eye turns upward (Y-axis)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Screenshots
+
+### Patient iOS App (`appeye/`)
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/app-start.png" alt="VisionAlign Launch Screen" width="230" />
+      <br />
+      <sub><strong>Launch Screen</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/app-onboarding.png" alt="Strabismus Intake and Severity Slider" width="230" />
+      <br />
+      <sub><strong>Intake &amp; PD Severity</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/app-home.png" alt="Patient Home Hub" width="230" />
+      <br />
+      <sub><strong>Home Hub</strong></sub>
+    </td>
+  </tr>
+</table>
+
+### Doctor Portal (`doctor-portal/`)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/web-patients.png" alt="Doctor Portal Patient Roster" />
+      <br />
+      <sub><strong>Patient Roster</strong> — condition tags, severity pills, and overall progression</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/web-dashboard.png" alt="Doctor Portal Patient Dashboard" />
+      <br />
+      <sub><strong>Patient Dashboard</strong> — daily goal donut, accuracy trends, attempt log, and live notes</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## System Architecture
 
 ```text
-  Patient Phone (appeye)                     Doctor Browser (doctor-portal)
-  ──────────────────────                     ──────────────────────────────
-  • Onboarding (eye side, type, PD)          • Patient roster + progression
+  Patient's Mode (appeye/ · iOS)             Doctor's Mode (doctor-portal/ · Web)
+  ──────────────────────────────             ────────────────────────────────────
+  • Onboarding (eye side, type, PD)          • Live patient roster & progression
   • 9-point EyeDID calibration               • Daily goal donut & KPIs
   • Gaze exercises & mini-games              • 7d / 30d / 90d accuracy chart
   • Offline Hive cache + cloud sync   ──▶    • Full attempt log (%, pts, time)
   • Doctor Notes inbox + haptics      ◀──    • Quick note sender + read status
 ```
 
-All data flows through three Cloud Firestore paths:
+All sync runs through three Cloud Firestore paths:
 
 - `patients/{uid}` — profile (`eyeSide`, `kind`, `severity`, `pd`, `axisCode`), `dailyGoal`, `progression`, `lastSessionAt`
 - `patients/{uid}/sessions/{sessionId}` — `exercise`, `status`, `endedAt`, `device`, `metricType`, `accuracy`, `score`, `durationSec` / `durationMin`
@@ -29,12 +101,12 @@ All data flows through three Cloud Firestore paths:
 
 ---
 
-## What It Uses
+## Tech Stack
 
 | Layer | Tools & Services | Used For |
 | --- | --- | --- |
-| **Mobile UI** | Flutter (Dart) | Patient app (`appeye/`) |
-| **Gaze Tracking** | EyeDID SDK (`eyedid_flutter`) | 9-point affine calibration, real-time gaze tracking in exercises & games |
+| **Mobile UI (iOS)** | Flutter (Dart) + Xcode | Patient iOS app (`appeye/`) |
+| **Gaze Tracking** | EyeDID SDK (`eyedid_flutter`) | 9-point affine calibration and real-time gaze tracking in exercises & games |
 | **Camera Screening** | Google ML Kit (`google_mlkit_face_detection`), `camera`, `screen_brightness` | Early front-camera Hirschberg flash screening prototype (`hirsche.dart`) |
 | **Local Storage & Charts** | Hive (`hive`, `hive_flutter`), `fl_chart`, `percent_indicator` | Offline attempt history (`pencil`, `saccadic`, `pursuit`, `look`) & mobile progress charts |
 | **Web Dashboard** | React 19, Vite (`rolldown-vite`), React Router | Clinician portal (`doctor-portal/`) |
@@ -44,53 +116,46 @@ All data flows through three Cloud Firestore paths:
 
 ## Features
 
-### `appeye/` (Patient App)
+### Patient's Mode (`appeye/`)
 
-- **Onboarding & Intake:** Email/password auth, affected eye (`Left` / `Right`), strabismus type (`Esotropia`, `Exotropia`, `Hypertropia`, `Hypotropia`), `0–30 PD` severity slider, and an early front-camera Hirschberg check.
-- **9-Point Calibration:** Maps raw EyeDID gaze coordinates to screen coordinates via an affine matrix (`CalibrationData`).
-- **Guided Exercises:** Pencil push-ups, Smooth Pursuit, Saccadic tracking, and Directional Look holds—scored by gaze accuracy (`%`).
+- **Onboarding & Strabismus Intake:** Email/password auth, affected eye selection (`Left` / `Right`), strabismus type (`Esotropia`, `Exotropia`, `Hypertropia`, `Hypotropia`), `0–30 PD` severity slider, and an early front-camera Hirschberg check.
+- **9-Point Gaze Calibration:** Computes a 2D affine matrix (`CalibrationData`) mapping raw EyeDID coordinates to screen coordinates.
+- **Guided Therapy Drills:** Pencil push-ups, Smooth Pursuit, Saccadic tracking, and Directional Look holds—scored by gaze accuracy (`%`), cached offline in Hive, and synced to Firestore.
 - **Eye-Tracked Mini-Games:** *Catch Me if you can* (scored pursuit), *Eye ninja* (timed saccade game), and *Light out* (timed target game).
-- **Daily Goal & Notes:** Tracks a 3-sessions/day goal synced with Firestore, displays per-exercise accuracy graphs, and buzzes when a doctor sends a new note (automatically marking it `read` when opened).
+- **Daily Goal & Doctor Notes:** Tracks a 3-sessions/day target synced with Firestore, displays per-exercise accuracy charts, and buzzes when a doctor sends a note (automatically marking it `read` when opened).
 
-### `doctor-portal/` (Clinician Web App)
+### Doctor's Mode (`doctor-portal/`)
 
-- **Doctor Login:** Email/password Firebase sign-in (`Login.jsx`).
-- **Patient List:** Real-time roster with condition tags, severity pills, and overall therapy progression.
-- **Live Patient Dashboard:** Updates automatically via Firestore `onSnapshot`—today's goal donut, peak/last/average accuracy, 7d/30d/90d SVG accuracy chart, full attempt history (handling accuracy `%`, game `pts`, and `mm:ss` durations), and a quick-note sender with delivery/`read` tracking.
-
----
-
-## Where to Put Your Keys
-
-You never need to edit source files to plug in keys—every secret/config goes into gitignored local files. Copy the committed templates and replace the placeholder values:
-
-| What you need | Where to get it | Where to put it (replace placeholders) | Template to copy |
-| --- | --- | --- | --- |
-| **EyeDID License Key** | EyeDID Developer Console -> License Key | `appeye/.env.json` -> `EYEDID_LICENSE_KEY` | `appeye/.env.example.json` |
-| **Firebase iOS Config (Dart)** | Firebase Console -> Project Settings -> iOS App | `appeye/.env.json` -> `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_IOS_BUNDLE_ID` | `appeye/.env.example.json` |
-| **Firebase iOS Native Plist** | Firebase Console -> Project Settings -> Download `GoogleService-Info.plist` | Drop file directly at `appeye/ios/Runner/GoogleService-Info.plist` | `appeye/ios/Runner/GoogleService-Info.example.plist` |
-| **Firebase Web Config** | Firebase Console -> Project Settings -> Web App | `doctor-portal/.env.local` -> `VITE_FB_API_KEY`, `VITE_FB_AUTH_DOMAIN`, `VITE_FB_PROJECT_ID`, `VITE_FB_BUCKET`, `VITE_FB_SENDER_ID`, `VITE_FB_APP_ID` (optional `VITE_FB_MEASUREMENT_ID`) | `doctor-portal/.env.example` |
-| **Doctor Account** | Firebase Console -> Authentication -> Users -> Add user | Log in with that email/password in the browser (or optionally set `VITE_DOCTOR_EMAIL` & `VITE_DOCTOR_PASSWORD` in `doctor-portal/.env.local` for auto-login during `npm run dev` only) | `doctor-portal/.env.example` |
-
-> **How they are loaded:** `appeye/lib/config/env.dart` reads `appeye/.env.json` via `--dart-define-from-file=.env.json`. `doctor-portal/src/firebase.js` reads `doctor-portal/.env.local` via `import.meta.env`.
+- **Clinician Authentication:** Email/password Firebase login (`Login.jsx`).
+- **Live Patient Roster:** Streams patients with condition tags, severity pills, and progression bars.
+- **Real-Time Patient Dashboard:** Updates via Firestore `onSnapshot`—today's goal donut, peak/latest/average accuracy, 7d/30d/90d SVG accuracy chart, attempt history (handling `%`, `pts`, and `mm:ss` metrics), and a quick-note sender with delivery/`read` tracking.
 
 ---
 
-## Getting Started
+## Setup
 
 ### Prerequisites
 
-- **Firebase project** with **Authentication (Email/Password)** and **Cloud Firestore** enabled (plus one doctor user created in Authentication -> Users)
-- **EyeDID license key** (for gaze tracking in `appeye`)
-- **Flutter SDK** (`^3.6.1` Dart) + Xcode (for iOS builds)
-- **Node.js 20+** and `npm`
+- **For `appeye/` (iOS App):**
+  - **macOS** with **Xcode** installed (open `appeye/ios/Runner.xcworkspace` to configure Signing & Capabilities / your Apple Developer team)
+  - **CocoaPods** (`cd appeye/ios && pod install` if needed)
+  - **Flutter SDK** (`^3.6.1` Dart)
+  - **Physical iPhone or iPad** with a front camera (the iOS Simulator does not support live camera eye tracking with EyeDID or Hirschberg screening)
+- **For `doctor-portal/` (Web Dashboard):**
+  - **Node.js 20+** and `npm`
+- **Backend & SDK Accounts:**
+  - **Firebase project** with **Authentication (Email/Password)** and **Cloud Firestore** enabled (plus at least one doctor account in Authentication -> Users)
+  - **EyeDID license key** (for gaze tracking in `appeye`)
 
-### 1. Run the Doctor Portal
+> **Environment configuration:** All credentials live in two gitignored files—`appeye/.env.json` (plus `appeye/ios/Runner/GoogleService-Info.plist`) and `doctor-portal/.env.local`. No source code edits are required.
+
+### 1. Doctor Portal (`doctor-portal/`)
+
+Copy `.env.example` to `doctor-portal/.env.local` and paste your Firebase Web `VITE_FB_*` values (and optional `VITE_DOCTOR_EMAIL` / `VITE_DOCTOR_PASSWORD` for `npm run dev` auto-login; otherwise sign in on the web login page with a Firebase Auth user):
 
 ```bash
 cd doctor-portal
 cp .env.example .env.local
-# Open .env.local and replace the VITE_FB_* placeholders with your Firebase Web config
 npm install
 npm run dev
 ```
@@ -102,32 +167,62 @@ npm run lint
 npm run build
 ```
 
-### 2. Run the Patient App
+### 2. Patient iOS App (`appeye/` · Xcode + Flutter)
+
+Copy `.env.example.json` to `appeye/.env.json`, paste your `EYEDID_LICENSE_KEY` (from EyeDID Console) and `FIREBASE_IOS_*` values from Firebase Console, and drop your downloaded `GoogleService-Info.plist` into `appeye/ios/Runner/`:
 
 ```bash
 cd appeye
 cp .env.example.json .env.json
-# Open .env.json and replace EYEDID_LICENSE_KEY and FIREBASE_IOS_* values
-# Also place your downloaded GoogleService-Info.plist at appeye/ios/Runner/GoogleService-Info.plist
+# Place GoogleService-Info.plist at appeye/ios/Runner/GoogleService-Info.plist
+
 flutter pub get
+cd ios && pod install && cd ..
+# Open ios/Runner.xcworkspace in Xcode once to select your signing team if deploying to a device
+
 flutter run --dart-define-from-file=.env.json
 ```
 
-Analyzer and tests:
+Build iOS release, run analyzer, and run tests:
 
 ```bash
+flutter build ios --dart-define-from-file=.env.json
 flutter analyze
 flutter test --dart-define-from-file=.env.json
 ```
 
 ---
 
-## Good to Know
+## Notes & Limitations
 
-- **iOS-first Firebase config:** `appeye/lib/firebase_options.dart` currently targets iOS (`TargetPlatform.iOS`). If you want Android builds too, run `flutterfire configure` and extend `AppEnv` / `DefaultFirebaseOptions`.
+- **iOS-first Firebase setup:** `appeye/lib/firebase_options.dart` currently targets iOS (`TargetPlatform.iOS`). Run `flutterfire configure` and extend `AppEnv` / `DefaultFirebaseOptions` if you want Android builds too.
 - **Running without an EyeDID key:** If `EYEDID_LICENSE_KEY` is omitted, `appeye` still boots cleanly instead of crashing, while gaze tracking calls remain no-ops.
-- **Hirschberg screen (`hirsche.dart`):** Works as an experimental camera flash + ML Kit prototype, not a calibrated clinical measurement tool.
-- **Firestore Security Rules:** Before using with real patients, restrict `patients/{uid}/**` so each patient can only read/write their own `uid` and only authenticated doctor accounts (e.g., via custom claims) can read all patients and write `notes`.
+- **Hirschberg screen (`hirsche.dart`):** Works as an early camera flash + ML Kit prototype, not a calibrated clinical measurement tool.
+- **Firestore Security Rules:** Before deploying for real patients, lock down `patients/{uid}/**` so each patient can only read/write their own `uid` and only verified clinician accounts (e.g., via custom auth claims) can read all patients and write `notes`.
+
+---
+
+## Team & Credits
+
+- **Presented by:** Kirati Pothidang, Mananchaya Saengtubtim, and Pavinee Janroum
+- **Advisor:** Manas Sitthishoktram
+- **Institution:** Princess Chulabhorn Science High School Phetchaburi
+
+---
+
+## References
+
+### Clinical & Vision Therapy
+
+- American Academy of Ophthalmology (AAO) — *What Is Strabismus?*: <https://www.aao.org/eye-health/diseases/what-is-strabismus>
+- Convergence Insufficiency Treatment Trial (CITT) Study Group (2008) — *Randomized Clinical Trial of Treatments for Symptomatic Convergence Insufficiency in Children*, *Archives of Ophthalmology*: <https://pubmed.ncbi.nlm.nih.gov/18852411/>
+
+### Technical & SDKs
+
+- EyeDID SDK for Flutter (`eyedid_flutter`): <https://pub.dev/packages/eyedid_flutter> · Docs: <https://docs.eyedid.ai>
+- Google ML Kit Face Detection: <https://developers.google.com/ml-kit/vision/face-detection>
+- Firebase Documentation (Authentication & Cloud Firestore): <https://firebase.google.com/docs>
+- Flutter (<https://docs.flutter.dev>), React (<https://react.dev>), Vite (<https://vite.dev>)
 
 ---
 

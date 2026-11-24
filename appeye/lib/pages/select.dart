@@ -183,6 +183,7 @@ class _TrainingOption extends StatelessWidget {
               borderRadius: BorderRadius.circular(16.0),
             ),
             textStyle: const TextStyle(
+              fontFamily: 'Mitr',
               fontWeight: FontWeight.bold,
               fontSize: 16.0,
               letterSpacing: 1.5,

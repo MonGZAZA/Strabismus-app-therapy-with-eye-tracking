@@ -4,6 +4,7 @@ import 'package:flutter/services.dart'; // HapticFeedback
 import 'package:intl/intl.dart';
 import 'global.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -189,6 +190,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _attachNotesListener() {
+    if (Firebase.apps.isEmpty) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     _notesSub?.cancel();
@@ -219,6 +221,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _attachTodaySessionsListener() {
+    if (Firebase.apps.isEmpty) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     final now = DateTime.now();
@@ -410,7 +413,7 @@ class _HomePageState extends State<HomePage> {
             child: Image.asset('assets/images/strabismus2.png', fit: BoxFit.cover),
           ),
           SafeArea(
-            child: DefaultTextStyle(
+            child: DefaultTextStyle.merge(
               style: const TextStyle(color: Colors.black),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -424,7 +427,14 @@ class _HomePageState extends State<HomePage> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Welcome back 👋', style: TextStyle(fontSize: 16)),
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Welcome back', style: TextStyle(fontSize: 16)),
+                                SizedBox(width: 6),
+                                Icon(Icons.waving_hand, size: 18, color: Color(0xFFF59E0B)),
+                              ],
+                            ),
                             const SizedBox(height: 4),
                             Text(displayName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                           ],
