@@ -4,7 +4,7 @@ import Patients from "./pages/Patients.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Attempts from "./pages/Attempts.jsx";
 import Login from "./pages/Login.jsx";
-import { signInDoctor, signOutDoctor, subscribeAuth } from "./firebase.js";
+import { signOutDoctor, subscribeAuth } from "./firebase.js";
 
 function Header() {
   return (
@@ -31,21 +31,17 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true;
-    let autoAttempted = false;
-
+    let generation = 0;
     const unsub = subscribeAuth(async (u) => {
+      const version = ++generation;
+      setAuthReady(false);
+      let doctor = false;
+      try {
+        doctor = u && (await u.getIdTokenResult()).claims.doctor === true;
+      } catch { /* Deny access when claims cannot be checked. */ }
+      if (version !== generation) return;
       if (!mounted) return;
-      if (!u && import.meta.env.DEV && !autoAttempted) {
-        autoAttempted = true;
-        try {
-          const signedIn = await signInDoctor();
-          if (signedIn) return;
-        } catch (e) {
-          console.error("Dev auto sign-in failed:", e);
-        }
-      }
-      if (!mounted) return;
-      setUser(u);
+      setUser(u ? { doctor } : null);
       setAuthReady(true);
     });
 
@@ -74,6 +70,8 @@ export default function App() {
       </div>
     );
   }
+
+  if (!user.doctor) return <main className="page"><p>Clinician access required.</p><button onClick={signOutDoctor}>Sign out</button></main>;
 
   return (
     <div className="layout">

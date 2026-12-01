@@ -151,7 +151,7 @@ All sync runs through three Cloud Firestore paths:
 
 ### 1. Doctor Portal (`doctor-portal/`)
 
-Copy `.env.example` to `doctor-portal/.env.local` and paste your Firebase Web `VITE_FB_*` values (and optional `VITE_DOCTOR_EMAIL` / `VITE_DOCTOR_PASSWORD` for `npm run dev` auto-login; otherwise sign in on the web login page with a Firebase Auth user):
+Copy `.env.example` to `doctor-portal/.env.local` and paste your Firebase Web `VITE_FB_*` values and sign in on the portal login page:
 
 ```bash
 cd doctor-portal
@@ -227,3 +227,5 @@ flutter test --dart-define-from-file=.env.json
 ---
 
 > **Medical Disclaimer:** VisionAlign is an engineering/research therapy aid and prototype. It is not a certified medical device and does not replace diagnosis or supervision by an ophthalmologist or optometrist.
+
+Before enabling the clinician portal, a Firebase administrator must grant each clinician the boolean `doctor` custom claim and set `doctorUid` on each assigned patient document using trusted admin tooling. Existing patients need assignments too. Refresh the clinician login after changing claims. Review the target project's existing Firestore rules and indexes before deploying the files in `appeye/`.

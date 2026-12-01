@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { collection, query, orderBy, onSnapshot, limit } from "firebase/firestore";
-import { db } from "../firebase";
+import { collection, query, where, orderBy, onSnapshot, limit } from "firebase/firestore";
+import { db, auth } from "../firebase";
 import { sevClassFor } from "../utils/format.js";
 
 export default function Patients() {
@@ -9,7 +9,7 @@ export default function Patients() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, "patients"), orderBy("createdAt", "desc"), limit(100));
+    const q = query(collection(db, "patients"), where("doctorUid", "==", auth.currentUser.uid), orderBy("createdAt", "desc"), limit(100));
     const unsub = onSnapshot(
       q,
       (snap) => {

@@ -64,16 +64,6 @@ export function subscribeAuth(cb) {
   return onAuthStateChanged(auth, cb);
 }
 
-// Dev-only auto sign-in helper
-export async function signInDoctor() {
-  if (!import.meta.env.DEV) return false;
-  const email = import.meta.env.VITE_DOCTOR_EMAIL;
-  const pass = import.meta.env.VITE_DOCTOR_PASSWORD;
-  if (!email || !pass) return false;
-  await signInWithEmailAndPassword(auth, email, pass);
-  return true;
-}
-
 export function onAuthReady(cb) {
   const unsub = onAuthStateChanged(auth, () => {
     try {
